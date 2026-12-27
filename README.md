@@ -4,6 +4,8 @@ A local-first visual website editor for Windows, built with HTML, CSS, JavaScrip
 
 [Project website](https://itshaseebakbar.github.io/zeroscript/) (static information and demo; the editor runs locally).
 
+Created by [Haseeb Akbar](https://itshaseebakbar.github.io/) ([GitHub profile](https://github.com/itsHaseebAkbar)).
+
 ## Run locally
 
 1. Install XAMPP with Apache, PHP 8.2 (PDO MySQL and DOM extensions) and MariaDB. The supplied launch scripts and Apache template expect the standard Windows installation at `C:\xampp`. Keep the checkout in a writable folder; no GitHub/cloud hosting or Node.js server is required.
