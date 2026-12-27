@@ -40,4 +40,4 @@ The local development evidence, screenshots, database fixtures and recovery snap
 
 ## License
 
-Original ZeroScript source is available under the MIT No Attribution (MIT-0) license. Third-party software (including your installed XAMPP components and optional generated React/Vite dependencies) remains under its respective license and is not bundled.
+Original ZeroScript source is available under the MIT license. Third-party software (including your installed XAMPP components and optional generated React/Vite dependencies) remains under its respective license and is not bundled.
