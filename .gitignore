@@ -51,3 +51,11 @@
 **/*.db
 **/*.sqlite*
 **/node_modules/
+
+!/site/
+/site/*
+!/site/index.html
+!/site/style.css
+!/site/script.js
+!/site/mark.svg
+!/site/.nojekyll
