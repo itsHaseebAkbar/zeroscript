@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080a0a">
+<meta name="description" content="ZeroScript is an open-source, local-first visual website editor. Design on a free board and export the website you own.">
+<title>ZeroScript — A canvas without limits</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav shell">
+  <a class="brand" href="#top" aria-label="ZeroScript home"><img src="mark.svg" width="32" height="32" alt=""><span>zero<span class="brand-accent">script.</span></span></a>
+  <nav aria-label="Main navigation">
+    <a href="#features">Features</a><a href="#workflow">Workflow</a><a href="#install">Install</a>
+  </nav>
+  <a class="nav-source" href="https://github.com/itsHaseebAkbar/zeroscript"><span class="status-dot"></span> Open source <span aria-hidden="true">↗</span></a>
+</header>
+<main id="main">
+<section class="hero shell" id="top">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="eyebrow-line"></span> THE LOCAL-FIRST WEB DESIGN STUDIO</div>
+    <h1>Design without<br><span class="outline">boundaries<span class="teal">.</span></span></h1>
+    <p class="hero-lead">Your canvas. Your code. Your rules.</p>
+    <p class="hero-sub">Build expressive websites visually, keep your projects on your computer, and take the source with you when you're ready.</p>
+    <div class="actions"><a class="button primary" href="#install">Get ZeroScript <span aria-hidden="true">↘</span></a><a class="button secondary" href="https://github.com/itsHaseebAkbar/zeroscript">Explore the source <span aria-hidden="true">↗</span></a></div>
+    <p class="micro"><span class="status-dot"></span> MIT-0 licensed <span class="divider"></span> Windows + XAMPP <span class="divider"></span> No account required</p>
+  </div>
+  <div class="hero-demo">
+    <div class="demo-label"><span><i></i> INTERACTIVE CONCEPT</span><span>Try the controls below</span></div>
+    <div class="editor">
+      <div class="editor-top"><div class="lights" aria-hidden="true"><b></b><b></b><b></b></div><span>untitled.website</span><span class="editor-local"><i></i> LOCAL</span></div>
+      <div class="editor-body">
+        <aside class="demo-layers" aria-label="Illustrative layer list"><div class="mini-label">LAYERS <span>+</span></div><div class="layer active"><b>◇</b> <span>Hero composition</span></div><div class="layer indent"><b>T</b><span>Headline</span></div><div class="layer indent"><b>◉</b><span>Orb</span></div><div class="layer indent"><b>▰</b><span>Action</span></div><div class="layer"><b>□</b><span>Section</span></div><div class="layer"><b>▤</b><span>Footer</span></div></aside>
+        <div class="stage">
+          <div class="ruler"><span>0</span><span>120</span><span>240</span><span>360</span></div>
+          <div class="artboard"><div class="artboard-bar"><b>FORM<span class="teal">.</span></b><span>STUDIO / 01</span></div>
+            <div class="artwork" id="artwork">
+              <div class="art-copy"><div class="art-kicker">AN EXPERIMENT IN DESIGN</div><p>Make it<br><em>your own.</em></p><div class="art-cta">START EXPLORING <span>↗</span></div></div>
+              <div class="selected-orb" aria-hidden="true"><div class="orb" id="orb"></div><div class="selection-box"><i></i><i></i><i></i><i></i></div><span class="selection-badge">OBJECT / 01</span></div>
+            </div>
+            <div class="artboard-bottom"><span>DESIGNED TO BE DIFFERENT.</span><span>← &nbsp; 01 / 03 &nbsp; →</span></div>
+          </div>
+          <div class="stage-bottom"><span>FREE BOARD</span><span>100% &nbsp; <span class="teal">+</span></span></div>
+        </div>
+        <aside class="demo-controls" aria-label="Interactive design controls">
+          <div class="mini-label">PROPERTIES <span>◇</span></div>
+          <div class="control-title">Selected object</div><span class="control-caption">Accent orb</span>
+          <fieldset><legend>Accent color</legend><div class="swatches"><button type="button" data-color="#2ec4b6" style="--swatch:#2ec4b6" aria-label="Teal" aria-pressed="true"></button><button type="button" data-color="#ffb86c" style="--swatch:#ffb86c" aria-label="Amber" aria-pressed="false"></button><button type="button" data-color="#8c9dff" style="--swatch:#8c9dff" aria-label="Periwinkle" aria-pressed="false"></button><button type="button" data-color="#f2f5ef" style="--swatch:#f2f5ef" aria-label="Ivory" aria-pressed="false"></button></div></fieldset>
+          <label class="range-label" for="opacity">Opacity <output id="opacity-value" for="opacity">100%</output></label><input id="opacity" type="range" min="0" max="100" value="100" step="1">
+          <button class="reset-demo" type="button" id="reset">Reset canvas <span aria-hidden="true">↺</span></button>
+        </aside>
+      </div>
+      <div class="editor-foot"><span><i></i> Ready to create</span><span>LOCAL • ILLUSTRATIVE DEMO</span></div>
+    </div>
+    <p class="demo-note">A small concept demo, not the full editor. Explore an accent color and object opacity.</p>
+  </div>
+</section>
+<section class="metrics shell" aria-label="Project highlights"><div><strong>728<span>.</span></strong><span>Canonical design choices</span></div><div><strong>133</strong><span>Scoped website settings</span></div><div><strong>0</strong><span>Required cloud accounts</span></div><div><strong>MIT<span>–</span>0</strong><span>Open-source license</span></div></section>
+<section class="feature-section shell" id="features">
+  <div class="section-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> BUILT FOR THE WAY YOU THINK</div><h2>Freedom in every layer<span class="teal">.</span></h2></div><p>Design the way you imagine. Structure when you need it. Keep ownership all the way to the finished website.</p></div>
+  <div class="features">
+    <article class="feature feature-wide"><div class="feature-icon">01 / CANVAS</div><div class="feature-visual canvas-visual" aria-hidden="true"><div class="shape shape-a"></div><div class="shape shape-b"></div><div class="shape shape-c"></div><span class="visual-cursor">↖</span><span class="guide-x"></span><span class="guide-y"></span></div><h3>No invisible grid.</h3><p>Move, rotate and resize elements freely. Nest layers inside containers or deliberately switch to stack and grid layout.</p></article>
+    <article class="feature"><div class="feature-icon">02 / RESPONSIVE</div><div class="feature-visual devices" aria-hidden="true"><div class="device desktop"><div></div><b></b><i></i></div><div class="device mobile"><div></div><b></b><i></i></div></div><h3>Every screen, considered.</h3><p>Author breakpoint-specific geometry and visibility, then preview at the width you choose.</p></article>
+    <article class="feature"><div class="feature-icon">03 / ELEMENTS</div><div class="feature-visual tiles" aria-hidden="true"><span>✳</span><span>Aa</span><span>∿</span><span>◇</span><span>▦</span><span>↗</span></div><h3>Make it move.</h3><p>Search widgets, effects, backgrounds and motions. Tune the shared style properties instead of accepting rigid templates.</p></article>
+    <article class="feature"><div class="feature-icon">04 / OWNERSHIP</div><div class="feature-visual file-visual" aria-hidden="true"><div class="file"><span>HTML</span><i></i><i></i><i></i></div><div class="file"><span>CSS</span><i></i><i></i><i></i></div><div class="file"><span>JS</span><i></i><i></i><i></i></div></div><h3>Take your code.</h3><p>Export portable static website ZIPs with local assets. Optional Web Components, PHP form starter and React/Vite source exports have distinct requirements.</p></article>
+    <article class="feature"><div class="feature-icon">05 / LOCAL</div><div class="feature-visual database" aria-hidden="true"><span></span><span></span><span></span><b>LOCAL</b></div><h3>Your work stays yours.</h3><p>Projects, revisions and structured datasets live in local MariaDB, with editable backups, import and restore-as-new recovery.</p></article>
+    <article class="feature feature-wide"><div class="feature-icon">06 / WORKSPACE</div><div class="feature-visual command-visual" aria-hidden="true"><div class="command"><span>⌕</span> Search commands, layers, pages… <kbd>Ctrl K</kbd></div><div class="cmd-line"><i></i> Open website settings <b>↵</b></div><div class="cmd-line"><i></i> Toggle focus canvas <b>↵</b></div><div class="cmd-line"><i></i> Export website <b>↵</b></div></div><h3>Stay in the flow.</h3><p>A keyboard command palette, adjustable panels, focus canvas, magnetic guides and undo/redo help keep the interface out of your way.</p></article>
+  </div>
+</section>
+<section class="workflow shell" id="workflow"><div class="section-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE WORKFLOW</div><h2>From idea to source<span class="teal">.</span></h2></div><p>ZeroScript is a desktop-local web app. Design in your browser, then export the files you can host elsewhere.</p></div>
+  <div class="workflow-grid"><article><span>01</span><h3>Compose.</h3><p>Start from a blank project. Place layers, build a layout, make reusable components and edit your content.</p></article><article><span>02</span><h3>Refine.</h3><p>Adjust breakpoints, style tokens, effects and motion. Preview your actual page and recover earlier revisions.</p></article><article><span>03</span><h3>Export.</h3><p>Download a portable backup or website ZIP. Deploy static output with your own hosting when ready.</p></article></div>
+  <div class="scope-note"><strong>Honest by design.</strong><p>ZeroScript is a scoped local editor, not a hosted service or payment/authentication platform. React/Vite export provides source that still needs its build dependencies; optional PHP forms need a configured local database.</p></div>
+</section>
+<section class="install shell" id="install"><div class="install-copy"><div class="eyebrow"><span class="eyebrow-line"></span> YOUR NEXT PROJECT STARTS HERE</div><h2>Download.<br>Design<span class="teal">.</span></h2><p>Free to use, modify and make your own. Run it locally on Windows with XAMPP.</p><div class="actions"><a class="button primary" href="https://github.com/itsHaseebAkbar/zeroscript/archive/refs/heads/main.zip">Download source ZIP <span aria-hidden="true">↓</span></a><a class="button secondary" href="https://github.com/itsHaseebAkbar/zeroscript#run-locally">Setup guide <span aria-hidden="true">↗</span></a></div></div>
+  <ol class="install-steps"><li><span>01</span><div><h3>Install XAMPP</h3><p>Windows, PHP 8.2, Apache and MariaDB in the standard C:\xampp location.</p></div></li><li><span>02</span><div><h3>Download and extract</h3><p>Keep the source in a writable folder and close conflicting local server instances.</p></div></li><li><span>03</span><div><h3>Start ZeroScript</h3><p>Run <code>Start-ZeroScript-Web.cmd</code>, then open <code>http://localhost/zeroscript/</code> in Chrome.</p></div></li></ol>
+</section>
+</main>
+<footer class="footer shell"><a class="brand" href="#top"><img src="mark.svg" width="30" height="30" alt="">zero<span class="brand-accent">script.</span></a><p>Visual freedom. Local ownership.</p><div><a href="https://github.com/itsHaseebAkbar/zeroscript">GitHub ↗</a><a href="https://github.com/itsHaseebAkbar/zeroscript/blob/main/LICENSE">MIT-0 ↗</a></div></footer>
+</body></html>
