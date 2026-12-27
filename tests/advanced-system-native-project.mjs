@@ -1,0 +1,7 @@
+import * as c from '../assets/catalog.js';
+import {newProject} from '../assets/model.js';
+import {LOCAL_SYSTEM_CATALOG} from '../assets/element-local-system-widgets.js';
+import {ADVANCED_CONTAINER_VARIANTS} from '../assets/container-advanced-variants.js';
+import {applyContainerVariant} from '../assets/container-variants.js';
+import {instantiateWidgetRoute} from '../assets/widget-route-integration.js';
+export function fixture(id){const p=newProject('Synthetic system and structural routes');p.id=id;const pg=p.pages[0];pg.width=1600;pg.height=5000;pg.elements=[];let i=0;for(const d of LOCAL_SYSTEM_CATALOG)pg.elements.push(c.createElement(d.type,{id:'qa-'+d.type,x:10,y:20+i++*160}));pg.elements.push(instantiateWidgetRoute('W132',c.CATALOG,c,{id:'qa-W132',x:600,y:20},null));const parent=c.createElement('container',{id:'qa-flow',layout:'stack',x:600,y:300,w:500,h:1500});pg.elements.push(parent);for(const d of ADVANCED_CONTAINER_VARIANTS){const n=applyContainerVariant(c.createElement('container',{id:'qa-'+d.id,x:600,y:300+i++*200,w:450,h:180,parentId:d.id==='negative-overlap'?parent.id:null}),d.id);pg.elements.push(n);if(d.id!=='negative-overlap'){for(let j=0;j<2;j++){const child=c.createElement('container',{id:n.id+'-'+j,parentId:n.id,w:150,h:80,x:j*155,y:10});pg.elements.push(child);pg.elements.push(c.createElement('text',{id:child.id+'-text',parentId:child.id,w:100,h:40,content:{text:'Pane '+j}}));}}}return JSON.parse(JSON.stringify(p));}if(process.argv[2]?.startsWith('qa-advanced-system-'))console.log(JSON.stringify(fixture(process.argv[2])));

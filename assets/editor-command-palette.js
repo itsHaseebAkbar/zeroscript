@@ -1,0 +1,25 @@
+/* Searchable local editor command palette. It invokes existing editor actions,
+ * never edits the project independently or executes arbitrary user text. */
+export function rankCommands(entries, query) {
+ const words=String(query||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
+ return entries.map((entry,index)=>{const label=String(entry.label).toLowerCase(),kind=String(entry.kind||'').toLowerCase(),hay=[label,kind,entry.keywords||''].join(' ').toLowerCase();if(!words.every(word=>hay.includes(word)))return null;const score=words.reduce((n,w)=>n+(label===w?12:label.startsWith(w)?8:label.includes(w)?4:0),0);return {entry,index,score};}).filter(Boolean).sort((a,b)=>b.score-a.score||a.index-b.index).map(x=>x.entry);
+}
+export function isEditableTarget(target){return !!target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')}
+export function isNativeControlTarget(target){return !!target?.closest?.('button,a[href],summary,input,textarea,select,[contenteditable]:not([contenteditable=false]),[role=button],[role=separator],[role=tab],[role=option]')}
+export function paletteShortcut(e){return !e.defaultPrevented&&!e.repeat&&!e.altKey&&!e.shiftKey&&(e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='k'&&!isEditableTarget(e.target)}
+export function createCommandPalette({document,trigger,canOpen,getEntries,canRun,onError,maxRows=60}){
+ const mk=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+ const dialog=mk('dialog','zs-command-dialog');dialog.id='editor-command-palette';dialog.setAttribute('aria-labelledby','zs-command-title');
+ const top=mk('div','zs-command-heading'),title=mk('h2','','Commands');title.id='zs-command-title';const close=mk('button','tool-button','Close');close.type='button';close.setAttribute('aria-label','Close command palette');top.append(title,close);
+ const input=mk('input','zs-command-search');input.id='zs-command-search';input.type='search';input.maxLength=160;input.placeholder='Search commands, pages and layers';input.autocomplete='off';input.setAttribute('aria-label','Search commands, pages and layers');input.setAttribute('aria-describedby','zs-command-help zs-command-count');
+ const help=mk('p','zs-command-help','Arrow keys move between results. Enter runs a command; Escape closes.');help.id='zs-command-help';const count=mk('p','zs-command-count');count.id='zs-command-count';count.setAttribute('role','status');const list=mk('div','zs-command-results');list.setAttribute('aria-label','Command results');dialog.append(top,input,help,count,list);document.body.append(dialog);
+ let entries=[],shown=[],buttons=[],previous=null,restoreFocus=true;
+ function render(){const matches=rankCommands(entries,input.value);shown=matches.slice(0,maxRows);list.replaceChildren();buttons=shown.map(entry=>{const b=mk('button','zs-command-result');b.type='button';b.dataset.commandId=entry.id;b.append(mk('span','zs-command-label',entry.label),mk('small','zs-command-kind',entry.kind||'Command'));b.addEventListener('click',()=>choose(entry));list.append(b);return b});count.textContent=matches.length?(matches.length>shown.length?'Showing '+shown.length+' of '+matches.length+' matches. Type to narrow.':matches.length+' matching '+(matches.length===1?'command':'commands')+'.'):'No matching commands.';}
+ function choose(entry){if(!dialog.open||!shown.includes(entry))return;if(!canRun(entry)){const message='This command is no longer available. Close and reopen the palette.';count.textContent=message;onError(message);return;}restoreFocus=false;dialog.close();try{entry.run();if(document.activeElement===document.body&&!document.querySelector('dialog[open]'))previous?.focus?.({preventScroll:true});}catch(err){onError(err?.message||'Command could not run.');previous?.focus?.({preventScroll:true});}}
+ function open(){if(dialog.open||!canOpen())return false;previous=document.activeElement;restoreFocus=true;entries=getEntries();input.value='';render();dialog.showModal();input.focus();return true;}
+ input.addEventListener('input',render);close.addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('close',()=>{entries=[];shown=[];buttons=[];list.replaceChildren();input.value='';if(restoreFocus&&previous?.isConnected!==false)previous?.focus?.({preventScroll:true});});
+ dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dialog.close();return;}const ix=buttons.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!buttons.length||document.activeElement!==input&&ix<0)return;e.preventDefault();const index=ix<0?(e.key==='ArrowDown'?0:buttons.length-1):ix+(e.key==='ArrowDown'?1:-1);if(index<0||index>=buttons.length){input.focus();return;}buttons[index].focus();buttons[index].scrollIntoView?.({block:'nearest'});}else if(e.key==='Enter'&&document.activeElement===input&&shown.length){e.preventDefault();choose(shown[0]);}});
+ trigger?.addEventListener('click',open);document.addEventListener('keydown',e=>{if(paletteShortcut(e)&&canOpen()){e.preventDefault();open();}});
+ return {dialog,open};
+}

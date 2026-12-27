@@ -1,0 +1,37 @@
+<?php
+declare(strict_types=1);
+/* Native structural model guard, independent of browser resolver. Include
+ * after core validation helpers; no data mutation or CSS construction here. */
+function structural_schema(): array {
+    return [
+      'plain'=>[], 'masonry'=>['columns'=>['int',1,8],'gap'=>['int',0,80]],'split-screen'=>['leftPercent'=>['int',20,80],'offset'=>['int',0,200]],'negative-overlap'=>['amount'=>['int',0,400]],'linked-container'=>['href'=>['href'],'label'=>['text']],'offcanvas'=>['side'=>['enum',['left','right']],'label'=>['text']],'nested-accordion'=>['openFirst'=>['bool'],'exclusive'=>['bool']],'nested-tabs'=>['selected'=>['int',1,12]],'conditional-slot'=>['label'=>['text'],'initial'=>['bool']],'motion-safe-box'=>[],
+      'section'=>['widthMode'=>['enum',['full','boxed']],'boxWidth'=>['int',120,2400]],
+      'columns'=>['ratios'=>['ratios']],
+      'bento'=>['columns'=>['int',1,12],'rowHeight'=>['int',24,1000]],
+      'sticky'=>['offset'=>['int',0,500]],
+      'aspect'=>['ratio'=>['enum',['16:9','4:3','1:1','3:2','2:3','9:16','21:9']]],
+      'snap'=>['axis'=>['enum',['x','y']],'strictness'=>['enum',['mandatory','proximity']],'alignment'=>['enum',['start','center','end']]],
+      'rail'=>['snap'=>['enum',['none','mandatory','proximity']],'alignment'=>['enum',['start','center','end']]],
+      'clip'=>['shape'=>['enum',['hexagon','diamond','diagonal','arch','circle']]]
+    ];
+}
+function structural_grid_ratios(mixed $value): array {
+    if(!is_string($value)||strlen($value)>100)invalid_project('Invalid column ratios.');
+    $parts=array_map('trim',explode('|',$value));if(count($parts)<1||count($parts)>12)invalid_project('Use 1-12 column ratios.');
+    foreach($parts as $r)if(!preg_match('/\A\d+(?:\.\d{1,3})?\z/D',$r)||(float)$r<=0||(float)$r>100)invalid_project('Column ratio outside positive range.');
+    return array_map('floatval',$parts);
+}
+function validate_container_variant_node(stdClass $n):void {
+    if(property_exists($n,'layoutSpan')&&$n->layoutSpan!==null){$span=object_value($n->layoutSpan,'Layout span');foreach(get_object_vars($span)as $k=>$v){if(!in_array($k,['columns','rows'],true)||(!is_int($v)&&!is_float($v))||floor((float)$v)!==(float)$v||$v<1||$v>12)invalid_project('Invalid grid span.');}}
+    if(!property_exists($n,'containerVariant')||$n->containerVariant===null)return;if(($n->type??'')!=='container')invalid_project('Only a container owns a structural variant.');
+    $v=object_value($n->containerVariant,'Container variant');$schema=structural_schema();$id=$v->id??null;if(!is_string($id)||!isset($schema[$id]))invalid_project('Unknown structural variant.');$rules=$schema[$id];
+    foreach(get_object_vars($v)as $key=>$value){if($key==='id')continue;if(!isset($rules[$key]))invalid_project('Unknown structural control.');$r=$rules[$key];if($r[0]==='enum'&&(!is_string($value)||!in_array($value,$r[1],true)))invalid_project('Invalid structural choice.');if($r[0]==='int'&&((!is_int($value)&&!is_float($value))||floor((float)$value)!==(float)$value||$value<$r[1]||$value>$r[2]))invalid_project('Structural control outside bounds.');if($r[0]==='ratios')structural_grid_ratios($value);if($r[0]==='bool'&&!is_bool($value))invalid_project('Invalid structural boolean.');if(in_array($r[0],['text','href'],true)&&(!is_string($value)||trim($value)===''||strlen($value)>2000||preg_match('/[\x00-\x1f\x7f]/',$value)))invalid_project('Invalid structural text.');if($r[0]==='href')safe_url($value,'Container link',false);}
+    $advanced=['masonry'=>'grid','split-screen'=>'grid','offcanvas'=>'stack','nested-accordion'=>'stack','nested-tabs'=>'stack','conditional-slot'=>'stack','motion-safe-box'=>'stack'];if(isset($advanced[$id])&&($n->layout??'')!==$advanced[$id])invalid_project('Advanced layout mismatch.');if(isset($advanced[$id])||in_array($id,['linked-container','negative-overlap'],true))foreach(['overrides','responsive','responsiveOverrides']as $source)foreach((array)($n->$source??[])as $patch)if(is_object($patch)&&isset($patch->layout)&&$patch->layout!==($n->layout??'free'))invalid_project('Responsive structural layout mismatch.');
+    $required=in_array($id,['columns','bento'],true)?'grid':(in_array($id,['snap','rail'],true)?'stack':null);if($required!==null&&($n->layout??'')!==$required)invalid_project('Container layout contradicts structural variant.');
+    if($required!==null){$expected=$id==='columns'?count(structural_grid_ratios($v->ratios??'1|1')):($v->columns??3);foreach(['overrides','responsive','responsiveOverrides']as $source){$patches=$n->$source??null;if(!is_object($patches))continue;foreach(get_object_vars($patches)as $patch){if(!is_object($patch))continue;if(property_exists($patch,'layout')&&$patch->layout!==$required)invalid_project('Responsive layout contradicts structural variant.');if($required==='grid'){$actual=$patch->style->gridColumns??$patch->styles->gridColumns??null;if($actual!==null&&(!is_numeric($actual)||(float)$actual!==(float)$expected))invalid_project('Responsive columns contradict structural variant.');}}}}
+}
+function validate_container_variant_tree(array $nodes,?stdClass $settings=null):void {
+    $map=[];foreach($nodes as $n){validate_container_variant_node($n);$map[$n->id]=$n;}
+    $children=[];foreach($nodes as $node)$children[$node->parentId??''][]=$node;foreach($nodes as $n){$id=$n->containerVariant->id??'';$kids=$children[$n->id]??[];if(in_array($id,['nested-accordion','nested-tabs','motion-safe-box','split-screen'],true)){if(count($kids)>(in_array($id,['motion-safe-box','split-screen'],true)?2:12))invalid_project('Too many direct structural panes.');foreach($kids as $kid)if($kid->type!=='container')invalid_project('Direct child containers required.');}if($id==='negative-overlap'){$owner=$map[$n->parentId??'']??null;if(!$owner||!in_array($owner->layout??'', ['stack','grid'],true))invalid_project('Overlap requires a flow parent.');foreach(['overrides','responsive','responsiveOverrides']as $source)foreach((array)($owner->$source??[])as $patch)if(isset($patch->layout)&&!in_array($patch->layout,['stack','grid'],true))invalid_project('Overlap requires responsive flow parent.');}if($id==='linked-container'){$queue=$kids;$seen=[];while($queue){$x=array_shift($queue);if(isset($seen[$x->id]))invalid_project('Cyclic link container.');$seen[$x->id]=true;if(!in_array($x->type,['container','heading','text','shape','divider','image','figure','quote','badge','statistic','progress','meter','card','testimonial','definition-list','list','address','rich-prose','shape-divider','screen-reader-text'],true)||in_array($x->containerVariant->id??'',['linked-container','nested-tabs','nested-accordion','conditional-slot','offcanvas'],true)||!empty($x->content->href)||$x->type==='rich-prose'||(($settings->S118->enabled??false)&&in_array($x->type,['image','figure'],true)))invalid_project('Link container requires passive descendants.');array_push($queue,...($children[$x->id]??[]));}}}
+    foreach($nodes as $n){$p=$n->parentId??null;if($p===null||!isset($map[$p]))continue;$owner=$map[$p];if(($owner->containerVariant->id??null)==='bento'&&($n->layoutSpan->columns??1)>($owner->containerVariant->columns??3))invalid_project('Bento span exceeds available columns.');}
+}

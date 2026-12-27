@@ -1,0 +1,46 @@
+/* Source-mapped, bounded new native motion specifications. Integrates into the
+ * existing closed motion table and dedicated visual wrapper compiler. */
+const n=v=>String(Math.round(v*1000)/1000),px=v=>n(v)+'px',deg=v=>n(v)+'deg',pct=v=>n(v)+'%',a=i=>Math.max(.1,Math.min(2,i/100)),clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const frames=rows=>rows.map(([at,o])=>pct(at)+'{'+Object.entries(o).map(([k,v])=>k+':'+v).join(';')+'}').join('');
+const tr=(x=0,y=0)=>px(x)+' '+px(y),sc=(x,y=x)=>n(x)+(x===y?'':' '+n(y)),fade=i=>n(clamp(1-a(i),0,1));
+const item=(ref,label,make,description,opts={})=>Object.freeze({id:'m'+String(ref).padStart(3,'0'),sourceRef:'M'+String(ref).padStart(3,'0'),label,description,duration:700,delay:0,iterations:1,repeatable:false,category:'entrance',trigger:'load',mode:'animation',easing:'ease-out',minDuration:300,make,...opts});
+const slide=(ref,label,x,y)=>item(ref,label,i=>frames([[0,{translate:tr(x*a(i),y*a(i)),opacity:fade(i)}],[100,{translate:tr(),opacity:'1'}]]),'Directional fade and travel.');
+const zoom=(ref,label,x,y)=>item(ref,label,i=>frames([[0,{translate:tr(x*a(i),y*a(i)),scale:sc(1-.19*a(i)),opacity:fade(i)}],[100,{translate:tr(),scale:'1',opacity:'1'}]]),'Directional travel with true scale entrance.');
+function mask(ref,label,axis,sign){return item(ref,label,i=>{const d=clamp(100*a(i),10,100),v=sign*d,clip=axis==='x'?(sign>0?'0 '+pct(d)+' 0 0':'0 0 0 '+pct(d)):(sign>0?'0 0 '+pct(d)+' 0':pct(d)+' 0 0 0');return frames([[0,{translate:axis==='x'?pct(v)+' 0%':'0% '+pct(v),'clip-path':'inset('+clip+')'}],[100,{translate:'0% 0%','clip-path':'inset(0 0 0 0)'}]])},'Translation and synchronized opposing clip maintain a stationary reveal boundary.')}
+const wipe=(ref,label,side)=>item(ref,label,i=>{const v=['0','0','0','0'];v[side]=pct(clamp(100*a(i),10,100));return frames([[0,{'clip-path':'inset('+v.join(' ')+')'}],[100,{'clip-path':'inset(0 0 0 0)'}]])},'Directional clip curtain without translation.');
+const rebound=(ref,label,x,y)=>item(ref,label,i=>frames([[0,{translate:tr(x*a(i),y*a(i)),opacity:fade(i)}],[53,{translate:tr(-x*.19*a(i),-y*.19*a(i)),opacity:'1'}],[73,{translate:tr(x*.07*a(i),y*.07*a(i))}],[86,{translate:tr(-x*.025*a(i),-y*.025*a(i))}],[100,{translate:tr()}]]),'Directional multi-rebound entrance.',{duration:900,easing:'soft-spring'});
+const expand=(ref,label,axis,origin)=>item(ref,label,i=>frames([[0,{'transform-origin':origin,scale:axis==='x'?sc(Math.max(.001,1-a(i)),1):sc(1,Math.max(.001,1-a(i)))}],[100,{'transform-origin':origin,scale:'1'}]]),'Axis expansion from a fixed origin.');
+const hinge=(ref,label,axis,angle,origin)=>item(ref,label,i=>frames([[0,{'transform-origin':origin,transform:'perspective(900px) rotate'+axis+'('+deg(clamp(angle*a(i),-89,89))+')',opacity:fade(i)}],[100,{'transform-origin':origin,transform:'perspective(900px) rotate'+axis+'(0deg)',opacity:'1'}]]),'Perspective hinge with a fixed edge.',{duration:850});
+const pivot=(ref,label,angle,origin)=>item(ref,label,i=>frames([[0,{'transform-origin':origin,rotate:deg(angle*a(i)),opacity:fade(i)}],[100,{'transform-origin':origin,rotate:'0deg',opacity:'1'}]]),'Rotation from a distinct corner pivot.');
+const roll=(ref,label,sign)=>item(ref,label,i=>frames([[0,{translate:tr(sign*90*a(i),0),rotate:deg(sign*140*a(i)),opacity:fade(i)}],[100,{translate:tr(),rotate:'0deg',opacity:'1'}]]),'Horizontal travel and rolling rotation.');
+const speed=(ref,label,sign)=>item(ref,label,i=>frames([[0,{translate:tr(sign*100*a(i),0),transform:'skewX('+deg(-sign*30*a(i))+')',opacity:fade(i)}],[65,{translate:tr(),transform:'skewX('+deg(sign*5*a(i))+')',opacity:'1'}],[100,{translate:tr(),transform:'skewX(0deg)'}]]),'Fast skewed travel with overshoot.',{duration:520});
+export const EXPANDED_MOTION_SPECS=Object.freeze([
+ slide(6,'Fade up big',0,115),slide(7,'Fade down big',0,-115),slide(8,'Fade from left big',-145,0),slide(9,'Fade from right big',145,0),
+ mask(10,'Masked slide up','y',1),mask(11,'Masked slide down','y',-1),mask(12,'Masked slide from left','x',-1),mask(13,'Masked slide from right','x',1),
+ slide(14,'Diagonal up-left',70,70),slide(15,'Diagonal up-right',-70,70),slide(16,'Diagonal down-left',70,-70),slide(17,'Diagonal down-right',-70,-70),
+ item(20,'Blur scale reveal',i=>frames([[0,{scale:sc(1+.1*a(i)),filter:'blur('+px(12*a(i))+')',opacity:fade(i)}],[100,{scale:'1',filter:'blur(0px)',opacity:'1'}]]),'Scale and focus pull together.'),
+ slide(21,'Soft ghost rise',0,10),
+ item(25,'Exposure fade',i=>frames([[0,{filter:'brightness('+n(1+.65*a(i))+')',opacity:fade(i)}],[35,{filter:'brightness('+n(1+.15*a(i))+')',opacity:'1'}],[100,{filter:'brightness(1)',opacity:'1'}]]),'Single gradual exposure settle; no repeated flashing.',{duration:850}),
+ zoom(27,'Zoom in up',0,42),zoom(28,'Zoom in down',0,-42),zoom(29,'Zoom in from left',-60,0),zoom(30,'Zoom in from right',60,0),
+ item(32,'Soft zoom out',i=>frames([[0,{scale:sc(1+.04*a(i)),opacity:fade(i)}],[100,{scale:'1',opacity:'1'}]]),'Small-scale pullback.'),
+ item(34,'Elastic scale burst',i=>frames([[0,{scale:sc(.65),opacity:fade(i)}],[42,{scale:sc(1+.2*a(i)),opacity:'1'}],[63,{scale:sc(1-.09*a(i))}],[80,{scale:sc(1+.045*a(i))}],[100,{scale:'1'}]]),'Damped elastic scale burst.',{duration:1000,easing:'soft-spring'}),
+ rebound(36,'Bounce in up',0,85),rebound(37,'Bounce in down',0,-85),rebound(38,'Bounce in from left',-90,0),rebound(39,'Bounce in from right',90,0),
+ item(40,'Rubber band stretch',i=>frames([[0,{scale:'1'}],[35,{scale:sc(1+.22*a(i),1-.14*a(i))}],[55,{scale:sc(1-.1*a(i),1+.09*a(i))}],[75,{scale:sc(1+.05*a(i),1-.05*a(i))}],[100,{scale:'1'}]]),'Horizontal elastic stretch.',{category:'attention',duration:900}),
+ item(41,'Squash and stretch entrance',i=>frames([[0,{scale:sc(1+.18*a(i),1-.3*a(i)),translate:tr(0,-32*a(i)),opacity:fade(i)}],[55,{scale:sc(1-.12*a(i),1+.14*a(i)),translate:tr(),opacity:'1'}],[80,{scale:sc(1+.04*a(i),1-.04*a(i))}],[100,{scale:'1',translate:tr()}]]),'Squash and extension around arrival.'),
+ expand(42,'Scale X from center','x','center'),expand(43,'Scale X from left','x','left center'),expand(44,'Scale Y from top','y','center top'),expand(45,'Scale Y from bottom','y','center bottom'),
+ item(46,'Celebration tada',i=>frames([[0,{scale:'1',rotate:'0deg'}],[20,{scale:sc(.95),rotate:deg(-4*a(i))}],[40,{scale:sc(1+.12*a(i)),rotate:deg(6*a(i))}],[60,{rotate:deg(-5*a(i))}],[78,{rotate:deg(3*a(i))}],[100,{scale:'1',rotate:'0deg'}]]),'Finite scale and wiggle celebration.',{category:'attention',duration:850}),
+ item(47,'Jello skew',i=>frames([[0,{transform:'skew(0deg)'}],[25,{transform:'skew('+deg(-14*a(i))+','+deg(-8*a(i))+')'}],[45,{transform:'skew('+deg(9*a(i))+','+deg(5*a(i))+')'}],[65,{transform:'skew('+deg(-4*a(i))+')'}],[100,{transform:'skew(0deg)'}]]),'Damped shear oscillation.',{category:'attention'}),
+ item(48,'Punch zoom',i=>frames([[0,{scale:sc(1+.55*a(i)),opacity:fade(i)}],[55,{scale:sc(1-.06*a(i)),opacity:'1'}],[100,{scale:'1'}]]),'High-speed scale down and settle.',{duration:450}),
+ hinge(54,'Fold from top','X',-70,'center top'),hinge(55,'Fold from bottom','X',70,'center bottom'),hinge(56,'Fold from left','Y',70,'left center'),hinge(57,'Fold from right','Y',-70,'right center'),
+ pivot(59,'Rotate from bottom-left',-55,'left bottom'),pivot(60,'Rotate from bottom-right',55,'right bottom'),pivot(61,'Rotate from top-left',55,'left top'),pivot(62,'Rotate from top-right',-55,'right top'),
+ roll(63,'Roll from left',-1),roll(64,'Roll from right',1),speed(65,'Light speed from left',-1),speed(66,'Light speed from right',1),
+ hinge(67,'Perspective tilt up','X',35,'center'),
+ item(68,'Perspective plane rise',i=>frames([[0,{transform:'perspective(1100px) rotateX('+deg(32*a(i))+') rotateY('+deg(-22*a(i))+')',translate:tr(0,32*a(i)),opacity:fade(i)}],[100,{transform:'perspective(1100px) rotateX(0deg) rotateY(0deg)',translate:tr(),opacity:'1'}]]),'Two-axis perspective plane straightens.'),
+ item(72,'Corkscrew spin in',i=>frames([[0,{transform:'perspective(900px) translateZ('+px(-240*a(i))+') rotateZ('+deg(-270*a(i))+')',opacity:fade(i)}],[100,{transform:'perspective(900px) translateZ(0px) rotateZ(0deg)',opacity:'1'}]]),'Depth and rotation spiral into rest.'),
+ wipe(76,'Curtain wipe up',0),wipe(77,'Curtain wipe down',2),wipe(78,'Curtain wipe left',3),wipe(79,'Curtain wipe right',1),
+ item(81,'Split door horizontal',i=>frames([[0,{'clip-path':'inset(0 '+pct(clamp(50*a(i),5,50))+' 0 '+pct(clamp(50*a(i),5,50))+')'}],[100,{'clip-path':'inset(0 0 0 0)'}]]),'Center seam opens outward.'),
+ item(82,'Split door vertical',i=>frames([[0,{'clip-path':'inset('+pct(clamp(50*a(i),5,50))+' 0 '+pct(clamp(50*a(i),5,50))+' 0)'}],[100,{'clip-path':'inset(0 0 0 0)'}]]),'Center horizontal seam opens vertically.'),
+ item(86,'Diamond expand',i=>frames([[0,{'clip-path':'polygon(50% '+pct(50-20*a(i))+','+pct(50+20*a(i))+' 50%,50% '+pct(50+20*a(i))+','+pct(50-20*a(i))+' 50%)'}],[100,{'clip-path':'polygon(50% -50%,150% 50%,50% 150%,-50% 50%)'}]]),'Four-point diamond mask expands to all corners.'),
+ item(92,'Inset frame reveal',i=>frames([[0,{'clip-path':'inset('+pct(18*a(i))+' round '+px(18*a(i))+')'}],[100,{'clip-path':'inset(0 round 0px)'}]]),'Rounded inset expands to full element boundary.')
+]);
+

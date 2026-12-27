@@ -1,0 +1,15 @@
+<?php
+declare(strict_types=1);
+function php_form_id(mixed $v): bool{return is_string($v)&&preg_match('/\A[A-Za-z0-9_-]{1,64}\z/D',$v);}
+function validate_php_form_project(stdClass $p):void {
+ if(!property_exists($p,'fullStackForms'))return;$forms=$p->fullStackForms;if(!is_array($forms)||count($forms)>20)invalid_project('Invalid local form registry.');
+ $pages=[];foreach($p->pages as $pg){$map=[];foreach($pg->elements as $e)$map[$e->id]=$e;$pages[$pg->id]=$map;}$ids=[];$used=[];$owners=[];
+ foreach($forms as $raw){$f=object_value($raw,'Local form');$keys=array_keys(get_object_vars($f));sort($keys);if($keys!==['containerId','fieldIds','id','label','pageId','submitId'])invalid_project('Unexpected local form fields.');if(!php_form_id($f->id)||isset($ids[$f->id])||!php_form_id($f->pageId)||!php_form_id($f->containerId)||!php_form_id($f->submitId)||!isset($pages[$f->pageId])||!is_array($f->fieldIds)||count($f->fieldIds)<1||count($f->fieldIds)>12)invalid_project('Malformed local form.');$ids[$f->id]=true;text_value($f->label,'Local form label',640,true);
+  $map=$pages[$f->pageId];$desc=function(string $id,string $owner)use($map){$seen=[];$at=$map[$id]->parentId??null;while($at!==null){if($at===$owner)return true;if(isset($seen[$at]))return false;$seen[$at]=true;$at=$map[$at]->parentId??null;}return false;};
+  if(($map[$f->containerId]->type??'')!=='container'||($map[$f->submitId]->type??'')!=='button'||($map[$f->submitId]->content->href??'')!==''||!$desc($f->submitId,$f->containerId))invalid_project('Local form requires container and real descendant submit button.');
+  foreach($owners[$f->pageId]??[] as $prior)if($desc($prior,$f->containerId)||$desc($f->containerId,$prior))invalid_project('Nested local forms are not allowed.');$owners[$f->pageId][]=$f->containerId;
+  foreach([$f->containerId,$f->submitId,...$f->fieldIds]as $id){if(!php_form_id($id)||isset($used[$f->pageId.'|'.$id]))invalid_project('Local form controls cannot be shared.');$used[$f->pageId.'|'.$id]=true;}
+  foreach($map as $id=>$e)if(in_array($e->type,['input','textarea','select','checkbox','radio-group','checklist','range','color-picker','file-input'],true)&&$desc($id,$f->containerId)&&!in_array($id,$f->fieldIds,true))invalid_project('All native form fields must be bound.');
+  foreach($f->fieldIds as $id){$e=$map[$id]??null;if(!$e||!in_array($e->type,['input','textarea','select','checkbox'],true)||!$desc($id,$f->containerId))invalid_project('Local form unsupported field.');$type=$e->type==='input'?($e->content->inputType??'text'):$e->type;if(!in_array($type,['text','email','textarea','select','checkbox'],true))invalid_project('Local forms support text, email, textarea, select and checkbox.');if($type==='select'){$opts=array_values(array_filter(array_map('trim',preg_split('/\r?\n/',$e->content->itemsText??'')),fn($x)=>$x!==''));if(count($opts)<1||count($opts)>50)invalid_project('Invalid local select options.');foreach($opts as $opt)if(mb_strlen($opt,'UTF-8')>160)invalid_project('Local select option exceeds 160 characters.');}}
+ }
+}

@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {bindPointerGesture} from '../assets/pointer-gesture.js';
+function fixture(){const doc=new EventTarget,win=new EventTarget,seen=[];let pointer=1;bindPointerGesture(doc,win,()=>pointer,e=>seen.push(['move',e.pointerId]),(e,cancel)=>{seen.push([cancel?'cancel':'commit',e.pointerId]);pointer=null});const fire=(type,id=1,buttons=1)=>{const e=new Event(type);Object.assign(e,{pointerId:id,buttons});doc.dispatchEvent(e)};return{doc,win,seen,fire,begin:id=>pointer=id}}
+test('stale or bubbled capture loss cannot cancel active drag; stable document commits actual release',()=>{const f=fixture();f.fire('lostpointercapture');f.fire('pointermove',2);f.fire('pointermove');f.fire('pointerup',1,0);f.fire('lostpointercapture');assert.deepEqual(f.seen,[['move',1],['commit',1]])});
+test('actual cancellation, no-button recovery and window blur cancel only active pointer',()=>{const f=fixture();f.fire('pointercancel',2);f.fire('pointercancel');f.begin(3);f.fire('pointermove',3,0);f.begin(4);f.win.dispatchEvent(new Event('blur'));assert.deepEqual(f.seen,[['cancel',1],['cancel',3],['cancel',4]])});

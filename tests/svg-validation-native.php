@@ -1,0 +1,8 @@
+<?php
+require __DIR__.'/../api/svg-validation.php';
+$sample='<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><title>Fixture</title><g fill="#112233" opacity=".8" transform="translate(2 3)"><path d="M0 0 L80 0 L0 80 Z"/><circle cx="20" cy="20" r="12"/><rect height="15" width="20" x="3" y="4"/></g></svg>';
+function data_svg(string $s): string{return 'data:image/svg+xml;base64,'.base64_encode($s);}
+assert(validate_canonical_svg_data(data_svg($sample))===$sample);
+$bad=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><script>alert(1)</script></svg>','<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g fill="url(https://example.invalid/a)"/></svg>','<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M0 0 A-1 2 0 0 0 3 4"/></svg>','<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M0 0 L10"/></svg>','<!DOCTYPE svg SYSTEM "https://example.invalid/x"><svg viewBox="0 0 1 1" xmlns="http://www.w3.org/2000/svg"></svg>','<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect height="10000000" width="1"/></svg>','<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g><title>Fixture</title></g><image href="https://example.invalid/x"/></svg>','<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g id="bad"/></svg>','<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="1" height="2"/></svg>','<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polyline points="1 2 3 4 5"/></svg>'];
+foreach($bad as $v){try{validate_canonical_svg_data(data_svg($v));throw new RuntimeException('Unsafe SVG accepted: '.$v);}catch(InvalidArgumentException $e){}}
+echo "Native independent SVG validator: 11/11 checks passed\n";

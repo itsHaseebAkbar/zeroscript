@@ -1,0 +1,7 @@
+Options -Indexes -Includes -ExecCGI
+Require local
+DirectoryIndex index.php
+<FilesMatch "(?i)(^\.|\.sql$|\.log$|\.ini$|\.ps1$|\.cmd$|\.bat$|\.bak$|\.md$|\.jsonl$)">
+    Require all denied
+</FilesMatch>
+RedirectMatch 404 "(?i)^/zeroscript/\.git(?:/|$)"

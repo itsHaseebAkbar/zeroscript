@@ -1,0 +1,8 @@
+Options -Indexes
+Require local
+<FilesMatch "^(bootstrap|validation|svg-validation|backup|db\.local|setup)\.php$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(catalog-schema|website-settings-schema)\.json$">
+    Require all denied
+</FilesMatch>

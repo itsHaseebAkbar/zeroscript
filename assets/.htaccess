@@ -1,0 +1,4 @@
+# Editor-only assets. Revalidate plain legacy URLs as well as content-addressed URLs.
+<FilesMatch "(?i)\.(js|css)$">
+    Header always set Cache-Control "no-cache, must-revalidate"
+</FilesMatch>
